@@ -17,16 +17,16 @@ services:
     container_name: api-management
     restart: unless-stopped
     env_file:
-      - .env
+      - ../.env
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
       - Connection__ConnectionString=Server=mysql;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD}
       - Connection__Schema=${DB_SCHEMA:-SaaS}
       - MessageQueueConnection__MessageBus=host=rabbitmq;port=5672;username=${RABBITMQ_USER};password=${RABBITMQ_PASSWORD}
-      - Jwt__Audience=localhost
+      - Jwt__Audience=${DOMAIN}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.api-management.rule=Host(`api-management.localhost`)
+      - traefik.http.routers.api-management.rule=Host(`api-management.${DOMAIN}`)
       - traefik.http.routers.api-management.entrypoints=web
       - traefik.http.services.api-management.loadbalancer.server.port=8080
     networks:
